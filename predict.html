@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>生肖数据预测工具</title>
+<script async src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-analytics@latest/lib/analytics.global.js"></script>
+<style>
+  :root{
+    --bg:#f4f6fa;--card:#fff;--ink:#1f2937;--muted:#6b7280;--line:#e5e7eb;
+    --brand:#1e3a5f;--brand2:#2c5282;--red:#d32f2f;--shadow:0 1px 3px rgba(16,24,40,.08)
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;font-size:14px}
+  .wrap{max-width:1400px;margin:0 auto;padding:20px}
+  .toolnav{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+  .toolnav a{display:inline-block;padding:8px 18px;border-radius:8px;text-decoration:none;font-size:13px;font-weight:600;background:#eef2f7;color:#334155;border:1px solid #dbe3ec}
+  .toolnav a.on{background:var(--brand2);color:#fff;border-color:var(--brand2)}
+  header{background:linear-gradient(135deg,#1e3a5f,#2c5282);color:#fff;padding:22px 28px;border-radius:14px;
+    box-shadow:0 4px 16px rgba(30,58,95,.18);display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap}
+  header h1{margin:0;font-size:22px}
+  header p{margin:6px 0 0;color:#cbd5e1;font-size:12.5px}
+  .src{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);border-radius:10px;padding:10px 14px;font-size:12px;color:#e2e8f0;min-width:300px}
+  .src input{width:100%;margin-top:6px;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.1);color:#fff;
+    border-radius:6px;padding:6px 9px;font-size:12px;outline:none}
+  .src input::placeholder{color:#cbd5e1}
+  .bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:16px 0;background:var(--card);
+    border:1px solid var(--line);border-radius:12px;padding:14px 18px;box-shadow:var(--shadow)}
+  .bar label,.bar .lb{font-size:12px;color:var(--muted);margin-right:6px}
+  select,input[type=text]{border:1px solid #d1d5db;border-radius:8px;padding:7px 10px;font-size:13px;background:#fff;color:var(--ink);outline:none}
+  button{border:0;border-radius:8px;padding:8px 16px;cursor:pointer;font-size:13px;font-weight:600;transition:.15s}
+  .btn-primary{background:var(--brand2);color:#fff}.btn-primary:hover{background:var(--brand)}
+  .btn-ghost{background:#eef2f7;color:var(--brand)}.btn-ghost:hover{background:#e2e8f0}
+  .status{margin-left:auto;font-size:12px;color:var(--muted)}
+  .status b{color:var(--brand)}
+  .msg{font-size:12px;margin-top:8px;min-height:16px}.msg.ok{color:#15803d}.msg.err{color:#b91c1c}
+  .modes{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:#fff;border:1px solid var(--line);
+    border-radius:12px;padding:12px 18px;box-shadow:var(--shadow);margin-bottom:16px}
+  .modes .lb{font-size:12px;color:var(--muted);font-weight:600;margin-right:4px}
+  .mode-btn{border:1px solid #d1d5db;background:#f8fafc;color:#475569;padding:8px 20px;border-radius:8px;font-size:13px;font-weight:700}
+  .mode-btn.active{background:var(--brand2);color:#fff;border-color:var(--brand2)}
+  .mode-tip{font-size:11.5px;color:var(--muted);margin-left:6px}
+  .range-btn{border:1px solid #d1d5db;background:#f8fafc;color:#475569;padding:7px 18px;border-radius:8px;font-size:13px;font-weight:700}
+  .range-btn.active{background:var(--brand2);color:#fff;border-color:var(--brand2)}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .panel{background:var(--card);border-radius:12px;padding:18px;box-shadow:var(--shadow);border:1px solid var(--line);margin-bottom:16px}
+  .panel.full{grid-column:1/-1}
+  .panel h2{font-size:15px;margin:0 0 4px;color:var(--brand);display:flex;align-items:center;gap:8px}
+  .panel h2::before{content:"";width:4px;height:16px;background:var(--brand2);border-radius:2px}
+  .panel .desc{font-size:11.5px;color:var(--muted);margin:0 0 14px}
+  .badges{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:12px}
+  .zi{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;width:62px;height:60px;border-radius:10px;
+    color:#fff;font-weight:700;border:1px solid rgba(0,0,0,.08);box-shadow:inset 0 -3px 0 rgba(0,0,0,.12);position:relative}
+  .zi .n{font-size:15px}.zi .p{font-size:10px;opacity:.9;font-weight:500}
+  .zi.top{outline:3px solid var(--red);outline-offset:2px}
+  .zi .rank{position:absolute;top:-7px;left:-7px;background:var(--red);color:#fff;font-size:10px;
+    width:17px;height:17px;border-radius:50%;display:flex;align-items:center;justify-content:center}
+  .kt{display:flex;flex-wrap:wrap;gap:6px}
+  .num{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;width:52px;height:50px;border-radius:9px;
+    color:#fff;font-weight:700;border:1px solid rgba(0,0,0,.08);box-shadow:inset 0 -3px 0 rgba(0,0,0,.12)}
+  .num .v{font-size:16px}.num .z{font-size:10px;opacity:.9;font-weight:500}
+  .num.top{outline:3px solid var(--red);outline-offset:2px}
+  .legend{font-size:11.5px;color:var(--muted);margin-top:12px;padding-top:10px;border-top:1px dashed var(--line)}
+  .legend b{color:var(--red)}
+  .odds{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:16px}
+  .ocard{background:#f8fafc;border:1px solid var(--line);border-radius:10px;padding:16px;text-align:center}
+  .ocard .t{font-size:12px;color:var(--muted)}
+  .ocard .v{font-size:30px;font-weight:800;margin:6px 0 2px}
+  .ocard.odd .v{color:#2563eb}.ocard.even .v{color:#7c3aed}
+  .ocard .sub{font-size:11px;color:var(--muted)}
+  .chart{display:flex;align-items:flex-end;gap:3px;height:130px;padding:10px 4px 0;border-bottom:1px solid var(--line);overflow-x:auto}
+  .col{flex:1;min-width:12px;max-width:26px;border-radius:3px 3px 0 0;position:relative}
+  .col.o{background:linear-gradient(180deg,#60a5fa,#2563eb)}
+  .col.e{background:linear-gradient(180deg,#c4b5fd,#7c3aed)}
+  .col span{position:absolute;top:-16px;left:50%;transform:translateX(-50%);font-size:9px;color:var(--muted)}
+  .chart-lbl{display:flex;justify-content:space-between;font-size:10.5px;color:var(--muted);margin-top:6px}
+
+  /* ===== 回测看板 ===== */
+  .dash{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+  .dcard{background:#f8fafc;border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+  .dcard .t{font-size:11.5px;color:var(--muted)}
+  .dcard .v{font-size:23px;font-weight:800;margin:4px 0 1px;color:var(--brand)}
+  .dcard .v.red{color:var(--red)}
+  .dcard .s{font-size:10.5px;color:var(--muted)}
+  .toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:#f8fafc;border:1px solid var(--line);
+    border-radius:10px;padding:12px 14px;margin-bottom:12px}
+  .toolbar .field{display:flex;flex-direction:column;gap:4px}
+  .toolbar .field label{font-size:10.5px;color:var(--muted)}
+  .toolbar .field select,.toolbar .field input{padding:6px 9px;font-size:12px}
+  .table-wrap{max-height:72vh;overflow:auto;border-radius:10px;border:1px solid var(--line)}
+  table{border-collapse:separate;border-spacing:0;width:100%;font-size:12px;white-space:nowrap}
+  thead th{position:sticky;top:0;z-index:2;background:#eef2f7;color:#334155;font-weight:700;
+    padding:9px 10px;text-align:left;border-bottom:2px solid #d8e0ea}
+  tbody td{padding:8px 10px;border-bottom:1px solid #eef1f5}
+  tbody tr:hover{background:#f6f9fc}
+  tbody tr.hit{background:#fff8f8}
+  tbody tr.hit:hover{background:#fff1f1}
+  tbody tr.awaiting{background:#fffbeb}
+  tbody tr.awaiting:hover{background:#fef3c7}
+  tbody tr.waiting{background:#f0f7ff}
+  tbody tr.waiting:hover{background:#e6f0fc}
+  td.period{font-weight:700;color:var(--brand)}
+  td.date{color:var(--muted);font-size:11px}
+  .nl{font-weight:600;font-size:11px}
+  .nl.sp{font-weight:800;border-bottom:2px solid #1f2937;padding-bottom:1px}
+  .mini-zi{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:6px;
+    color:#fff;font-size:11px;font-weight:700;margin:1px;border:1px solid rgba(0,0,0,.08)}
+  .mini-zi.hl{outline:2px solid #16a34a;outline-offset:1px}
+  .rec-nums{font-size:11px;letter-spacing:1px;color:#64748b}
+  .rec-nums .on{color:var(--red);font-weight:800;text-decoration:underline}
+  .teball{display:inline-flex;align-items:center;justify-content:center;min-width:44px;height:42px;padding:0 8px;
+    border-radius:10px;color:#fff;font-size:15px;font-weight:800;gap:2px}
+  .teball b{font-size:12px;font-weight:600}
+  .teball.z-on{outline:3px solid #16a34a;outline-offset:2px}
+  .teball.n-on{box-shadow:0 0 0 3px var(--red)}
+  .teball.sm{min-width:38px;height:38px;font-size:13px;margin-right:3px}
+  .yes{color:#16a34a;font-weight:800}.no{color:#9ca3af;font-weight:700}
+  .streak,.mstreak{display:inline-block;min-width:26px;text-align:center;padding:2px 7px;border-radius:12px;
+    background:#f1f5f9;color:#64748b;font-weight:700;font-size:11px;margin-right:4px}
+  .streak.s2{background:#fde68a;color:#92400e}.streak.s3{background:#fbbf24;color:#78350f}
+  .streak.s5{background:#ef4444;color:#fff}
+  .mstreak.m2{background:#e2e8f0;color:#475569}.mstreak.m3{background:#cbd5e1;color:#334155}
+  .mstreak.m5{background:#94a3b8;color:#fff}
+  .await-tag{display:inline-block;background:#fde68a;color:#92400e;border:1px dashed #f59e0b;
+    border-radius:6px;padding:3px 9px;font-size:11px;font-weight:600}
+  .wait-tag{display:inline-block;background:#dbeafe;color:#1d4ed8;border:1px dashed #93c5fd;
+    border-radius:6px;padding:3px 9px;font-size:11px;font-weight:600}
+  .from-tip{font-size:10px;color:#64748b;margin-top:2px}
+  .pager{display:flex;gap:8px;align-items:center;justify-content:center;margin:14px 0 4px;font-size:12px;color:var(--muted)}
+  .pager button{padding:5px 11px;font-size:12px}
+  .pager button:disabled{opacity:.45;cursor:not-allowed}
+  .foot{font-size:11px;color:#9ca3af;text-align:center;margin:22px 0 6px;line-height:1.8}
+  .rule{background:#eff6ff;border:1px solid #dbeafe;color:#1e40af;border-radius:10px;padding:11px 15px;
+    font-size:12px;line-height:1.7;margin-bottom:16px}
+  @media(max-width:1100px){.dash{grid-template-columns:repeat(2,1fr)}}
+  @media(max-width:900px){.grid{grid-template-columns:1fr}.odds{grid-template-columns:1fr 1fr}
+    .wrap{padding:10px}header h1{font-size:18px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav class="toolnav">
+    <a href="./" class="nav-link">生肖追踪工具</a>
+    <a href="predict.html" class="on">生肖数据预测工具</a>
+  </nav>
+  <script>
+  (function(){
+    var sc=location.search.match(/[?&]sharecode=[^&]+/);
+    if(sc) document.querySelectorAll('.toolnav a').forEach(function(a){a.href+= (a.href.indexOf('?')>=0?'&':'?')+sc[0].replace(/^[?&]/,'');});
+  })();
+  </script>
+  <header>
+    <div>
+      <h1>生肖数据预测工具</h1>
+      <p id="headDesc">以每期第 7 个开奖号码（特码）为基准，给出下期高概率生肖/号码并逐期回测验证</p>
+    </div>
+    <div class="src">
+      开奖数据来源网址（后台每 15 分钟自动同步）
+      <input type="text" id="dataUrl" value="https://cauo-11t.kjjlz78a.dev/kj/xam.html" readonly>
+    </div>
+  </header>
+
+  <div class="modes">
+    <span class="lb">预测模式</span>
+    <button class="mode-btn active" data-mode="te">特码模式（第 7 个）</button>
+    <button class="mode-btn" data-mode="ping">平码模式（第 1–6 个）</button>
+    <span class="mode-tip" id="modeTip">统计每期第 7 个号码，推荐高概率生肖/号码</span>
+  </div>
+
+  <div class="bar">
+    <span class="lb">统计区间</span>
+    <button class="range-btn active" data-range="50">近 50 期</button>
+    <button class="range-btn" data-range="20">近 20 期</button>
+    <button class="btn-primary" id="btnFetch">刷新数据</button>
+    <button class="btn-ghost" id="btnRestore">恢复内置</button>
+    <div class="status">最新开奖期 <b id="latest">—</b> · <span id="lastUpdate">尚未在线刷新</span></div>
+  </div>
+  <div class="msg" id="msg"></div>
+
+  <div class="rule" id="rule"></div>
+
+  <div class="grid">
+    <div class="panel full">
+      <h2 id="ziTitle">下期特码高概率生肖 · 推荐 6 个</h2>
+      <p class="desc" id="ziDesc"></p>
+      <div class="badges" id="zodiacs"></div>
+      <div class="legend" id="zLegend"></div>
+    </div>
+
+    <div class="panel full">
+      <h2 id="numTitle">下期特码高概率号码 · 推荐 20 个</h2>
+      <p class="desc" id="numDesc"></p>
+      <div class="kt" id="numbers"></div>
+      <div class="legend" id="nLegend"></div>
+    </div>
+
+    <div class="panel full">
+      <h2 id="oddsTitle">特码单双数据分析</h2>
+      <p class="desc" id="oddsDesc"></p>
+      <div class="odds" id="odds"></div>
+      <div style="font-size:12px;color:var(--muted);margin-bottom:6px" id="chartTitle"></div>
+      <div class="chart" id="chart"></div>
+      <div class="chart-lbl"><span id="chartStart"></span><span id="chartEnd"></span></div>
+    </div>
+  </div>
+
+  <div class="panel full">
+    <h2>逐期回测 · 推荐命中统计</h2>
+    <p class="desc" id="btDesc"></p>
+    <div class="dash" id="dash"></div>
+    <div class="toolbar">
+      <div class="field"><label>命中状态</label><select id="fStatus">
+        <option value="all">全部</option><option value="zboth">生肖命中</option><option value="zmiss">生肖未中</option>
+        <option value="nboth">号码命中</option><option value="nmiss">号码未中</option><option value="both">生肖＋号码均命中</option>
+      </select></div>
+      <div class="field"><label>期号搜索</label><input type="text" id="fSearch" placeholder="如 339" style="width:90px"></div>
+      <div class="field"><label>排序</label><select id="fSort">
+        <option value="asc">期号升序</option><option value="desc">期号降序</option>
+      </select></div>
+      <div class="field"><label>每页条数</label><select id="fPageSize">
+        <option value="50" selected>50 条</option><option value="100">100 条</option>
+        <option value="200">200 条</option><option value="400">400 条</option>
+      </select></div>
+      <button class="btn-ghost" id="btnReset" style="align-self:flex-end">重置筛选</button>
+      <button class="btn-ghost" id="btnExport" style="align-self:flex-end">导出 CSV</button>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr>
+          <th>期号</th><th>开奖日期</th><th>本期 7 个号码</th><th>依据期数</th>
+          <th>推荐 6 生肖</th><th id="thRecNum">推荐 20 号码</th><th id="thNext">下期第7个（特码）</th>
+          <th id="thZHit">生肖命中</th><th id="thNHit">号码命中</th><th>生肖连续</th><th>号码连续</th>
+        </tr></thead>
+        <tbody id="btBody"></tbody>
+      </table>
+    </div>
+    <div class="pager">
+      <button class="btn-ghost" id="pPrev">上一页</button>
+      <span id="pInfo">—</span>
+      <button class="btn-ghost" id="pNext">下一页</button>
+      <button class="btn-ghost" id="pLast" title="跳转到最后一页">末页 »</button>
+    </div>
+  </div>
+
+  <div class="foot">
+    统计基于历史开奖数据，仅供数据分析参考，不构成任何预测保证。<br>
+    数据来源：开奖历史记录页面
+  </div>
+</div>
+
+<script>
+const RAW_DATA = [{"period":1,"date":"2026-01-01","nums":[27,8,43,33,42,11,29],"zodiacs":["兔","狗","猪","鸡","鼠","羊","牛"]},{"period":2,"date":"2026-01-02","nums":[48,7,4,3,15,11,22],"zodiacs":["马","猪","虎","兔","兔","羊","猴"]},{"period":3,"date":"2026-01-03","nums":[30,44,7,15,42,17,9],"zodiacs":["鼠","狗","猪","兔","鼠","牛","鸡"]},{"period":4,"date":"2026-01-04","nums":[22,19,7,35,49,36,45],"zodiacs":["猴","猪","猪","羊","蛇","马","鸡"]},{"period":5,"date":"2026-01-05","nums":[46,19,20,36,13,17,43],"zodiacs":["猴","猪","狗","马","蛇","牛","猪"]},{"period":6,"date":"2026-01-06","nums":[35,41,15,6,46,21,13],"zodiacs":["羊","牛","兔","鼠","猴","鸡","蛇"]},{"period":7,"date":"2026-01-07","nums":[28,40,45,34,44,15,41],"zodiacs":["虎","虎","鸡","猴","狗","兔","牛"]},{"period":8,"date":"2026-01-08","nums":[5,39,36,19,29,45,21],"zodiacs":["牛","兔","马","猪","牛","鸡","鸡"]},{"period":9,"date":"2026-01-09","nums":[17,18,6,49,7,22,28],"zodiacs":["牛","鼠","鼠","蛇","猪","猴","虎"]},{"period":10,"date":"2026-01-10","nums":[23,38,24,49,11,30,27],"zodiacs":["羊","龙","马","蛇","羊","鼠","兔"]},{"period":11,"date":"2026-01-11","nums":[32,10,7,5,48,15,11],"zodiacs":["狗","猴","猪","牛","马","兔","羊"]},{"period":12,"date":"2026-01-12","nums":[25,26,33,20,41,45,11],"zodiacs":["蛇","龙","鸡","狗","牛","鸡","羊"]},{"period":13,"date":"2026-01-13","nums":[9,19,44,27,37,6,1],"zodiacs":["鸡","猪","狗","兔","蛇","鼠","蛇"]},{"period":14,"date":"2026-01-14","nums":[38,13,12,8,43,31,26],"zodiacs":["龙","蛇","马","狗","猪","猪","龙"]},{"period":15,"date":"2026-01-15","nums":[10,8,30,20,15,33,31],"zodiacs":["猴","狗","鼠","狗","兔","鸡","猪"]},{"period":16,"date":"2026-01-16","nums":[34,12,48,26,40,38,6],"zodiacs":["猴","马","马","龙","虎","龙","鼠"]},{"period":17,"date":"2026-01-17","nums":[44,18,31,41,33,2,32],"zodiacs":["狗","鼠","猪","牛","鸡","龙","狗"]},{"period":18,"date":"2026-01-18","nums":[40,42,43,31,25,15,39],"zodiacs":["虎","鼠","猪","猪","蛇","兔","兔"]},{"period":19,"date":"2026-01-19","nums":[42,22,45,19,7,25,46],"zodiacs":["鼠","猴","鸡","猪","猪","蛇","猴"]},{"period":20,"date":"2026-01-20","nums":[9,37,14,47,11,24,12],"zodiacs":["鸡","蛇","龙","羊","羊","马","马"]},{"period":21,"date":"2026-01-21","nums":[47,45,33,7,24,10,42],"zodiacs":["羊","鸡","鸡","猪","马","猴","鼠"]},{"period":22,"date":"2026-01-22","nums":[39,8,20,37,46,30,18],"zodiacs":["兔","狗","狗","蛇","猴","鼠","鼠"]},{"period":23,"date":"2026-01-23","nums":[6,29,36,38,18,31,47],"zodiacs":["鼠","牛","马","龙","鼠","猪","羊"]},{"period":24,"date":"2026-01-24","nums":[10,45,25,15,23,44,28],"zodiacs":["猴","鸡","蛇","兔","羊","狗","虎"]},{"period":25,"date":"2026-01-25","nums":[46,10,41,6,9,14,37],"zodiacs":["猴","猴","牛","鼠","鸡","龙","蛇"]},{"period":26,"date":"2026-01-26","nums":[44,34,24,13,37,42,19],"zodiacs":["狗","猴","马","蛇","蛇","鼠","猪"]},{"period":27,"date":"2026-01-27","nums":[11,16,46,10,18,49,45],"zodiacs":["羊","虎","猴","猴","鼠","蛇","鸡"]},{"period":28,"date":"2026-01-28","nums":[17,47,28,39,32,49,3],"zodiacs":["牛","羊","虎","兔","狗","蛇","兔"]},{"period":29,"date":"2026-01-29","nums":[47,8,5,4,3,18,1],"zodiacs":["羊","狗","牛","虎","兔","鼠","蛇"]},{"period":30,"date":"2026-01-30","nums":[3,6,47,1,35,4,41],"zodiacs":["兔","鼠","羊","蛇","羊","虎","牛"]},{"period":31,"date":"2026-01-31","nums":[38,25,7,19,11,5,26],"zodiacs":["龙","蛇","猪","猪","羊","牛","龙"]},{"period":32,"date":"2026-02-01","nums":[23,17,11,20,10,39,6],"zodiacs":["羊","牛","羊","狗","猴","兔","鼠"]},{"period":33,"date":"2026-02-02","nums":[14,22,46,33,8,11,41],"zodiacs":["龙","猴","猴","鸡","狗","羊","牛"]},{"period":34,"date":"2026-02-03","nums":[38,45,35,24,30,23,19],"zodiacs":["龙","鸡","羊","马","鼠","羊","猪"]},{"period":35,"date":"2026-02-04","nums":[32,47,44,36,19,41,27],"zodiacs":["狗","羊","狗","马","猪","牛","兔"]},{"period":36,"date":"2026-02-05","nums":[44,39,11,20,27,48,1],"zodiacs":["狗","兔","羊","狗","兔","马","蛇"]},{"period":37,"date":"2026-02-06","nums":[34,42,39,13,44,45,43],"zodiacs":["猴","鼠","兔","蛇","狗","鸡","猪"]},{"period":38,"date":"2026-02-07","nums":[6,40,49,34,12,20,42],"zodiacs":["鼠","虎","蛇","猴","马","狗","鼠"]},{"period":39,"date":"2026-02-08","nums":[31,20,8,29,10,4,11],"zodiacs":["猪","狗","狗","牛","猴","虎","羊"]},{"period":40,"date":"2026-02-09","nums":[46,6,29,27,11,49,28],"zodiacs":["猴","鼠","牛","兔","羊","蛇","虎"]},{"period":41,"date":"2026-02-10","nums":[2,8,17,44,32,27,36],"zodiacs":["龙","狗","牛","狗","狗","兔","马"]},{"period":42,"date":"2026-02-11","nums":[38,22,17,19,1,18,16],"zodiacs":["龙","猴","牛","猪","蛇","鼠","虎"]},{"period":43,"date":"2026-02-12","nums":[9,35,42,40,33,3,13],"zodiacs":["鸡","羊","鼠","虎","鸡","兔","蛇"]},{"period":44,"date":"2026-02-13","nums":[46,17,39,47,48,38,19],"zodiacs":["猴","牛","兔","羊","马","龙","猪"]},{"period":45,"date":"2026-02-14","nums":[20,38,22,13,42,27,1],"zodiacs":["狗","龙","猴","蛇","鼠","兔","蛇"]},{"period":46,"date":"2026-02-15","nums":[13,9,20,22,39,36,3],"zodiacs":["蛇","鸡","狗","猴","兔","马","兔"]},{"period":47,"date":"2026-02-16","nums":[40,35,23,42,46,47,39],"zodiacs":["虎","羊","羊","鼠","猴","羊","兔"]},{"period":48,"date":"2026-02-17","nums":[8,38,29,32,46,16,24],"zodiacs":["猪","蛇","虎","猪","鸡","兔","羊"]},{"period":49,"date":"2026-02-18","nums":[28,42,22,49,12,31,13],"zodiacs":["兔","牛","鸡","马","羊","鼠","马"]},{"period":50,"date":"2026-02-19","nums":[10,13,30,37,33,44,23],"zodiacs":["鸡","马","牛","马","狗","猪","猴"]},{"period":51,"date":"2026-02-20","nums":[40,42,44,6,14,38,1],"zodiacs":["兔","牛","猪","牛","蛇","蛇","马"]},{"period":52,"date":"2026-02-21","nums":[15,46,14,13,40,35,38],"zodiacs":["龙","鸡","蛇","马","兔","猴","蛇"]},{"period":53,"date":"2026-02-22","nums":[16,12,33,17,41,18,15],"zodiacs":["兔","羊","狗","虎","虎","牛","龙"]},{"period":54,"date":"2026-02-23","nums":[37,30,11,19,49,32,48],"zodiacs":["马","牛","猴","鼠","马","猪","羊"]},{"period":55,"date":"2026-02-24","nums":[31,28,20,21,39,9,14],"zodiacs":["鼠","兔","猪","狗","龙","狗","蛇"]},{"period":56,"date":"2026-02-25","nums":[45,9,6,7,10,26,48],"zodiacs":["狗","狗","牛","鼠","鸡","蛇","羊"]},{"period":57,"date":"2026-02-26","nums":[21,29,40,30,26,34,23],"zodiacs":["狗","虎","兔","牛","蛇","鸡","猴"]},{"period":58,"date":"2026-02-27","nums":[20,38,13,21,33,40,31],"zodiacs":["猪","蛇","马","狗","狗","兔","鼠"]},{"period":59,"date":"2026-02-28","nums":[29,19,24,43,28,12,10],"zodiacs":["虎","鼠","羊","鼠","兔","羊","鸡"]},{"period":60,"date":"2026-03-01","nums":[5,27,40,34,39,1,9],"zodiacs":["虎","龙","兔","鸡","龙","马","狗"]},{"period":61,"date":"2026-03-02","nums":[46,17,8,25,2,37,29],"zodiacs":["鸡","虎","猪","马","蛇","马","虎"]},{"period":62,"date":"2026-03-03","nums":[46,29,6,49,35,42,24],"zodiacs":["鸡","虎","牛","马","猴","牛","羊"]},{"period":63,"date":"2026-03-04","nums":[36,26,37,2,44,31,28],"zodiacs":["羊","蛇","马","蛇","猪","鼠","兔"]},{"period":64,"date":"2026-03-05","nums":[8,23,40,44,34,2,18],"zodiacs":["猪","猴","兔","猪","鸡","蛇","牛"]},{"period":65,"date":"2026-03-06","nums":[2,45,17,38,33,24,5],"zodiacs":["蛇","狗","虎","蛇","狗","羊","虎"]},{"period":66,"date":"2026-03-07","nums":[24,20,36,44,2,28,37],"zodiacs":["羊","猪","羊","猪","蛇","兔","马"]},{"period":67,"date":"2026-03-08","nums":[15,30,6,1,26,9,5],"zodiacs":["龙","牛","牛","马","蛇","狗","虎"]},{"period":68,"date":"2026-03-09","nums":[49,2,1,26,38,21,23],"zodiacs":["马","蛇","马","蛇","蛇","狗","猴"]},{"period":69,"date":"2026-03-10","nums":[23,16,10,34,8,36,24],"zodiacs":["猴","兔","鸡","鸡","猪","羊","羊"]},{"period":70,"date":"2026-03-11","nums":[47,17,23,10,41,7,25],"zodiacs":["猴","虎","猴","鸡","虎","鼠","马"]},{"period":71,"date":"2026-03-12","nums":[44,30,25,5,41,8,48],"zodiacs":["猪","牛","马","虎","虎","猪","羊"]},{"period":72,"date":"2026-03-13","nums":[12,28,1,42,25,44,46],"zodiacs":["羊","兔","马","牛","马","猪","鸡"]},{"period":73,"date":"2026-03-14","nums":[7,29,1,33,36,14,34],"zodiacs":["鼠","虎","马","狗","羊","蛇","鸡"]},{"period":74,"date":"2026-03-15","nums":[12,31,49,25,24,32,10],"zodiacs":["羊","鼠","马","马","羊","猪","鸡"]},{"period":75,"date":"2026-03-16","nums":[19,22,26,20,41,27,33],"zodiacs":["鼠","鸡","蛇","猪","虎","龙","狗"]},{"period":76,"date":"2026-03-17","nums":[12,7,24,22,3,41,2],"zodiacs":["羊","鼠","羊","鸡","龙","虎","蛇"]},{"period":77,"date":"2026-03-18","nums":[37,32,46,25,39,30,29],"zodiacs":["马","猪","鸡","马","龙","牛","虎"]},{"period":78,"date":"2026-03-19","nums":[18,17,10,33,2,8,46],"zodiacs":["牛","虎","鸡","狗","蛇","猪","鸡"]},{"period":79,"date":"2026-03-20","nums":[49,34,6,20,4,43,35],"zodiacs":["马","鸡","牛","猪","兔","鼠","猴"]},{"period":80,"date":"2026-03-21","nums":[21,18,17,48,9,42,3],"zodiacs":["狗","牛","虎","羊","狗","牛","龙"]},{"period":81,"date":"2026-03-22","nums":[4,36,14,15,35,41,17],"zodiacs":["兔","羊","蛇","龙","猴","虎","虎"]},{"period":82,"date":"2026-03-23","nums":[3,21,33,37,41,25,27],"zodiacs":["龙","狗","狗","马","虎","马","龙"]},{"period":83,"date":"2026-03-24","nums":[46,8,23,36,30,1,5],"zodiacs":["鸡","猪","猴","羊","牛","马","虎"]},{"period":84,"date":"2026-03-25","nums":[7,24,2,5,20,31,16],"zodiacs":["鼠","羊","蛇","虎","猪","鼠","兔"]},{"period":85,"date":"2026-03-26","nums":[14,13,27,33,6,20,19],"zodiacs":["蛇","马","龙","狗","牛","猪","鼠"]},{"period":86,"date":"2026-03-27","nums":[15,36,14,24,26,34,12],"zodiacs":["龙","羊","蛇","羊","蛇","鸡","羊"]},{"period":87,"date":"2026-03-28","nums":[17,1,21,29,47,2,26],"zodiacs":["虎","马","狗","虎","猴","蛇","蛇"]},{"period":88,"date":"2026-03-29","nums":[16,46,18,10,12,42,27],"zodiacs":["兔","鸡","牛","鸡","羊","牛","龙"]},{"period":89,"date":"2026-03-30","nums":[26,44,34,5,21,22,49],"zodiacs":["蛇","猪","鸡","虎","狗","鸡","马"]},{"period":90,"date":"2026-03-31","nums":[48,29,20,17,37,8,36],"zodiacs":["羊","虎","猪","虎","马","猪","羊"]},{"period":91,"date":"2026-04-01","nums":[8,17,32,5,42,24,37],"zodiacs":["猪","虎","猪","虎","牛","羊","马"]},{"period":92,"date":"2026-04-02","nums":[46,42,25,47,38,19,6],"zodiacs":["鸡","牛","马","猴","蛇","鼠","牛"]},{"period":93,"date":"2026-04-03","nums":[13,18,26,47,48,4,40],"zodiacs":["马","牛","蛇","猴","羊","兔","兔"]},{"period":94,"date":"2026-04-04","nums":[16,25,4,28,43,38,17],"zodiacs":["兔","马","兔","兔","鼠","蛇","虎"]},{"period":95,"date":"2026-04-05","nums":[15,39,1,38,21,48,35],"zodiacs":["龙","龙","马","蛇","狗","羊","猴"]},{"period":96,"date":"2026-04-06","nums":[35,37,26,5,25,15,43],"zodiacs":["猴","马","蛇","虎","马","龙","鼠"]},{"period":97,"date":"2026-04-07","nums":[28,8,44,26,29,46,11],"zodiacs":["兔","猪","猪","蛇","虎","鸡","猴"]},{"period":98,"date":"2026-04-08","nums":[24,8,3,14,32,49,17],"zodiacs":["羊","猪","龙","蛇","猪","马","虎"]},{"period":99,"date":"2026-04-09","nums":[10,32,22,18,28,17,12],"zodiacs":["鸡","猪","鸡","牛","兔","虎","羊"]},{"period":100,"date":"2026-04-10","nums":[24,45,4,32,3,48,33],"zodiacs":["羊","狗","兔","猪","龙","羊","狗"]},{"period":101,"date":"2026-04-11","nums":[22,8,2,34,20,12,39],"zodiacs":["鸡","猪","蛇","鸡","猪","羊","龙"]},{"period":102,"date":"2026-04-12","nums":[47,3,32,46,39,36,20],"zodiacs":["猴","龙","猪","鸡","龙","羊","猪"]},{"period":103,"date":"2026-04-13","nums":[34,3,1,30,39,4,6],"zodiacs":["鸡","龙","马","牛","龙","兔","牛"]},{"period":104,"date":"2026-04-14","nums":[20,45,39,49,3,48,1],"zodiacs":["猪","狗","龙","马","龙","羊","马"]},{"period":105,"date":"2026-04-15","nums":[32,44,17,19,11,36,28],"zodiacs":["猪","猪","虎","鼠","猴","羊","兔"]},{"period":106,"date":"2026-04-16","nums":[31,48,5,11,46,40,22],"zodiacs":["鼠","羊","虎","猴","鸡","兔","鸡"]},{"period":107,"date":"2026-04-17","nums":[35,10,41,43,34,6,49],"zodiacs":["猴","鸡","虎","鼠","鸡","牛","马"]},{"period":108,"date":"2026-04-18","nums":[6,30,26,14,48,40,45],"zodiacs":["牛","牛","蛇","蛇","羊","兔","狗"]},{"period":109,"date":"2026-04-19","nums":[38,7,19,24,43,8,16],"zodiacs":["蛇","鼠","鼠","羊","鼠","猪","兔"]},{"period":110,"date":"2026-04-20","nums":[40,3,43,29,45,19,30],"zodiacs":["兔","龙","鼠","虎","狗","鼠","牛"]},{"period":111,"date":"2026-04-21","nums":[24,23,21,41,38,33,1],"zodiacs":["羊","猴","狗","虎","蛇","狗","马"]},{"period":112,"date":"2026-04-22","nums":[15,19,30,7,44,10,9],"zodiacs":["龙","鼠","牛","鼠","猪","鸡","狗"]},{"period":113,"date":"2026-04-23","nums":[42,22,15,17,32,49,2],"zodiacs":["牛","鸡","龙","虎","猪","马","蛇"]},{"period":114,"date":"2026-04-24","nums":[45,41,10,1,36,25,30],"zodiacs":["狗","虎","鸡","马","羊","马","牛"]},{"period":115,"date":"2026-04-25","nums":[21,16,25,29,8,7,4],"zodiacs":["狗","兔","马","虎","猪","鼠","兔"]},{"period":116,"date":"2026-04-26","nums":[15,46,16,10,48,33,22],"zodiacs":["龙","鸡","兔","鸡","羊","狗","鸡"]},{"period":117,"date":"2026-04-27","nums":[45,2,46,33,19,7,16],"zodiacs":["狗","蛇","鸡","狗","鼠","鼠","兔"]},{"period":118,"date":"2026-04-28","nums":[38,37,22,46,49,40,8],"zodiacs":["蛇","马","鸡","鸡","马","兔","猪"]},{"period":119,"date":"2026-04-29","nums":[38,18,32,22,30,40,11],"zodiacs":["蛇","牛","猪","鸡","牛","兔","猴"]},{"period":120,"date":"2026-04-30","nums":[18,24,7,23,48,20,6],"zodiacs":["牛","羊","鼠","猴","羊","猪","牛"]},{"period":121,"date":"2026-05-01","nums":[45,21,35,48,6,20,44],"zodiacs":["狗","狗","猴","羊","牛","猪","猪"]},{"period":122,"date":"2026-05-02","nums":[18,23,15,22,25,45,1],"zodiacs":["牛","猴","龙","鸡","马","狗","马"]},{"period":123,"date":"2026-05-03","nums":[39,23,49,17,42,44,46],"zodiacs":["龙","猴","马","虎","牛","猪","鸡"]},{"period":124,"date":"2026-05-04","nums":[46,5,10,17,12,22,39],"zodiacs":["鸡","虎","鸡","虎","羊","鸡","龙"]},{"period":125,"date":"2026-05-05","nums":[16,19,7,30,38,39,31],"zodiacs":["兔","鼠","鼠","牛","蛇","龙","鼠"]},{"period":126,"date":"2026-05-06","nums":[15,9,5,3,1,10,49],"zodiacs":["龙","狗","虎","龙","马","鸡","马"]},{"period":127,"date":"2026-05-07","nums":[14,8,27,3,7,29,45],"zodiacs":["蛇","猪","龙","龙","鼠","虎","狗"]},{"period":128,"date":"2026-05-08","nums":[25,46,2,7,45,42,37],"zodiacs":["马","鸡","蛇","鼠","狗","牛","马"]},{"period":129,"date":"2026-05-09","nums":[34,7,40,21,17,25,41],"zodiacs":["鸡","鼠","兔","狗","虎","马","虎"]},{"period":130,"date":"2026-05-10","nums":[41,26,9,11,5,25,29],"zodiacs":["虎","蛇","狗","猴","虎","马","虎"]},{"period":131,"date":"2026-05-11","nums":[12,40,21,32,1,25,7],"zodiacs":["羊","兔","狗","猪","马","马","鼠"]},{"period":132,"date":"2026-05-12","nums":[48,11,20,44,39,35,30],"zodiacs":["羊","猴","猪","猪","龙","猴","牛"]},{"period":133,"date":"2026-05-13","nums":[38,14,23,1,26,44,7],"zodiacs":["蛇","蛇","猴","马","蛇","猪","鼠"]},{"period":134,"date":"2026-05-14","nums":[24,46,40,44,22,49,37],"zodiacs":["羊","鸡","兔","猪","鸡","马","马"]},{"period":135,"date":"2026-05-15","nums":[8,35,9,20,18,47,30],"zodiacs":["猪","猴","狗","猪","牛","猴","牛"]},{"period":136,"date":"2026-05-16","nums":[1,14,24,17,15,12,48],"zodiacs":["马","蛇","羊","虎","龙","羊","羊"]},{"period":137,"date":"2026-05-17","nums":[24,20,32,5,19,7,26],"zodiacs":["羊","猪","猪","虎","鼠","鼠","蛇"]},{"period":138,"date":"2026-05-18","nums":[38,22,6,24,20,46,49],"zodiacs":["蛇","鸡","牛","羊","猪","鸡","马"]},{"period":139,"date":"2026-05-19","nums":[41,45,48,1,36,30,24],"zodiacs":["虎","狗","羊","马","羊","牛","羊"]},{"period":140,"date":"2026-05-20","nums":[13,10,42,4,46,34,16],"zodiacs":["马","鸡","牛","兔","鸡","鸡","兔"]},{"period":141,"date":"2026-05-21","nums":[43,8,17,2,34,32,33],"zodiacs":["鼠","猪","虎","蛇","鸡","猪","狗"]},{"period":142,"date":"2026-05-22","nums":[45,15,26,21,18,35,23],"zodiacs":["狗","龙","蛇","狗","牛","猴","猴"]},{"period":143,"date":"2026-05-23","nums":[13,26,18,32,2,33,44],"zodiacs":["马","蛇","牛","猪","蛇","狗","猪"]},{"period":144,"date":"2026-05-24","nums":[47,31,29,33,22,26,43],"zodiacs":["猴","鼠","虎","狗","鸡","蛇","鼠"]},{"period":145,"date":"2026-05-25","nums":[36,43,25,32,37,18,5],"zodiacs":["羊","鼠","马","猪","马","牛","虎"]},{"period":146,"date":"2026-05-26","nums":[11,30,20,19,5,16,42],"zodiacs":["猴","牛","猪","鼠","虎","兔","牛"]},{"period":147,"date":"2026-05-27","nums":[29,40,6,18,31,10,13],"zodiacs":["虎","兔","牛","牛","鼠","鸡","马"]},{"period":148,"date":"2026-05-28","nums":[28,24,31,23,4,27,48],"zodiacs":["兔","羊","鼠","猴","兔","龙","羊"]},{"period":149,"date":"2026-05-29","nums":[28,30,44,45,4,20,27],"zodiacs":["兔","牛","猪","狗","兔","猪","龙"]},{"period":150,"date":"2026-05-30","nums":[11,4,22,25,44,19,9],"zodiacs":["猴","兔","鸡","马","猪","鼠","狗"]},{"period":151,"date":"2026-05-31","nums":[27,15,29,42,20,41,31],"zodiacs":["龙","龙","虎","牛","猪","虎","鼠"]},{"period":152,"date":"2026-06-01","nums":[34,47,16,36,44,1,45],"zodiacs":["鸡","猴","兔","羊","猪","马","狗"]},{"period":153,"date":"2026-06-02","nums":[1,38,33,28,6,40,41],"zodiacs":["马","蛇","狗","兔","牛","兔","虎"]},{"period":154,"date":"2026-06-03","nums":[46,28,42,31,23,34,41],"zodiacs":["鸡","兔","牛","鼠","猴","鸡","虎"]},{"period":155,"date":"2026-06-04","nums":[21,37,46,13,40,47,7],"zodiacs":["狗","马","鸡","马","兔","猴","鼠"]},{"period":156,"date":"2026-06-05","nums":[31,16,11,3,37,12,1],"zodiacs":["鼠","兔","猴","龙","马","羊","马"]},{"period":157,"date":"2026-06-06","nums":[43,25,11,31,17,10,40],"zodiacs":["鼠","马","猴","鼠","虎","鸡","兔"]},{"period":158,"date":"2026-06-07","nums":[43,48,3,1,12,23,16],"zodiacs":["鼠","羊","龙","马","羊","猴","兔"]},{"period":159,"date":"2026-06-08","nums":[12,4,28,17,20,46,39],"zodiacs":["羊","兔","兔","虎","猪","鸡","龙"]},{"period":160,"date":"2026-06-09","nums":[8,16,26,1,29,30,2],"zodiacs":["猪","兔","蛇","马","虎","牛","蛇"]},{"period":161,"date":"2026-06-10","nums":[36,40,42,19,34,46,8],"zodiacs":["羊","兔","牛","鼠","鸡","鸡","猪"]},{"period":162,"date":"2026-06-11","nums":[23,41,24,26,33,7,32],"zodiacs":["猴","虎","羊","蛇","狗","鼠","猪"]},{"period":163,"date":"2026-06-12","nums":[39,8,10,33,7,41,37],"zodiacs":["龙","猪","鸡","狗","鼠","虎","马"]},{"period":164,"date":"2026-06-13","nums":[46,4,38,12,3,2,21],"zodiacs":["鸡","兔","蛇","羊","龙","蛇","狗"]},{"period":165,"date":"2026-06-14","nums":[11,47,9,49,2,1,3],"zodiacs":["猴","猴","狗","马","蛇","马","龙"]},{"period":166,"date":"2026-06-15","nums":[20,15,1,4,21,28,6],"zodiacs":["猪","龙","马","兔","狗","兔","牛"]},{"period":167,"date":"2026-06-16","nums":[23,3,40,39,7,11,19],"zodiacs":["猴","龙","兔","龙","鼠","猴","鼠"]},{"period":168,"date":"2026-06-17","nums":[27,11,24,5,40,33,15],"zodiacs":["龙","猴","羊","虎","兔","狗","龙"]},{"period":169,"date":"2026-06-18","nums":[44,37,30,8,40,22,24],"zodiacs":["猪","马","牛","猪","兔","鸡","羊"]},{"period":170,"date":"2026-06-19","nums":[27,46,6,38,20,34,3],"zodiacs":["龙","鸡","牛","蛇","猪","鸡","龙"]},{"period":171,"date":"2026-06-20","nums":[24,38,40,31,42,46,28],"zodiacs":["羊","蛇","兔","鼠","牛","鸡","兔"]},{"period":172,"date":"2026-06-21","nums":[28,34,42,37,45,8,44],"zodiacs":["兔","鸡","牛","马","狗","猪","猪"]},{"period":173,"date":"2026-06-22","nums":[39,6,16,40,13,19,26],"zodiacs":["龙","牛","兔","兔","马","鼠","蛇"]},{"period":174,"date":"2026-06-23","nums":[15,8,34,13,28,21,41],"zodiacs":["龙","猪","鸡","马","兔","狗","虎"]},{"period":175,"date":"2026-06-24","nums":[7,19,30,29,28,25,26],"zodiacs":["鼠","鼠","牛","虎","兔","马","蛇"]},{"period":176,"date":"2026-06-25","nums":[30,31,2,36,38,15,10],"zodiacs":["牛","鼠","蛇","羊","蛇","龙","鸡"]},{"period":177,"date":"2026-06-26","nums":[19,21,5,1,2,44,14],"zodiacs":["鼠","狗","虎","马","蛇","猪","蛇"]},{"period":178,"date":"2026-06-27","nums":[26,46,22,44,31,17,18],"zodiacs":["蛇","鸡","鸡","猪","鼠","虎","牛"]},{"period":179,"date":"2026-06-28","nums":[10,11,26,6,31,9,15],"zodiacs":["鸡","猴","蛇","牛","鼠","狗","龙"]},{"period":180,"date":"2026-06-29","nums":[14,10,37,30,49,19,21],"zodiacs":["蛇","鸡","马","牛","马","鼠","狗"]},{"period":181,"date":"2026-06-30","nums":[17,29,6,34,47,15,19],"zodiacs":["虎","虎","牛","鸡","猴","龙","鼠"]},{"period":182,"date":"2026-07-01","nums":[15,23,9,45,24,39,41],"zodiacs":["龙","猴","狗","狗","羊","龙","虎"]},{"period":183,"date":"2026-07-02","nums":[23,9,46,37,42,3,24],"zodiacs":["猴","狗","鸡","马","牛","龙","羊"]},{"period":184,"date":"2026-07-03","nums":[44,24,11,36,25,20,1],"zodiacs":["猪","羊","猴","羊","马","猪","马"]},{"period":185,"date":"2026-07-04","nums":[18,35,9,41,12,30,36],"zodiacs":["牛","猴","狗","虎","羊","牛","羊"]},{"period":186,"date":"2026-07-05","nums":[17,29,22,1,5,38,23],"zodiacs":["虎","虎","鸡","马","虎","蛇","猴"]},{"period":187,"date":"2026-07-06","nums":[23,12,36,38,27,22,1],"zodiacs":["猴","羊","羊","蛇","龙","鸡","马"]},{"period":188,"date":"2026-07-07","nums":[38,5,19,10,14,1,16],"zodiacs":["蛇","虎","鼠","鸡","蛇","马","兔"]},{"period":189,"date":"2026-07-08","nums":[45,12,37,20,38,43,15],"zodiacs":["狗","羊","马","猪","蛇","鼠","龙"]},{"period":190,"date":"2026-07-09","nums":[46,14,19,37,48,29,16],"zodiacs":["鸡","蛇","鼠","马","羊","虎","兔"]},{"period":191,"date":"2026-07-10","nums":[19,43,39,24,16,26,29],"zodiacs":["鼠","鼠","龙","羊","兔","蛇","虎"]},{"period":192,"date":"2026-07-11","nums":[27,30,45,8,1,37,25],"zodiacs":["龙","牛","狗","猪","马","马","马"]},{"period":193,"date":"2026-07-12","nums":[2,49,25,11,45,29,9],"zodiacs":["蛇","马","马","猴","狗","虎","狗"]},{"period":194,"date":"2026-07-13","nums":[30,21,22,15,4,34,26],"zodiacs":["牛","狗","鸡","龙","兔","鸡","蛇"]},{"period":195,"date":"2026-07-14","nums":[46,23,39,4,9,19,25],"zodiacs":["鸡","猴","龙","兔","狗","鼠","马"]},{"period":196,"date":"2026-07-15","nums":[3,37,24,10,41,19,39],"zodiacs":["龙","马","羊","鸡","虎","鼠","龙"]},{"period":197,"date":"2026-07-16","nums":[40,19,30,48,44,28,8],"zodiacs":["兔","鼠","牛","羊","猪","兔","猪"]},{"period":198,"date":"2026-07-17","nums":[48,35,45,21,12,24,7],"zodiacs":["羊","猴","狗","狗","羊","羊","鼠"]},{"period":199,"date":"2026-07-18","nums":[17,49,42,45,5,38,36],"zodiacs":["虎","马","牛","狗","虎","蛇","羊"]},{"period":200,"date":"2026-07-19","nums":[43,46,5,32,35,29,39],"zodiacs":["鼠","鸡","虎","猪","猴","虎","龙"]},{"period":201,"date":"2026-07-20","nums":[46,28,19,38,31,25,32],"zodiacs":["鸡","兔","鼠","蛇","鼠","马","猪"]},{"period":202,"date":"2026-07-21","nums":[21,15,25,47,13,45,40],"zodiacs":["狗","龙","马","猴","马","狗","兔"]},{"period":203,"date":"2026-07-22","nums":[12,11,31,3,44,37,25],"zodiacs":["羊","猴","鼠","龙","猪","马","马"]},{"period":204,"date":"2026-07-23","nums":[11,12,17,26,10,7,5],"zodiacs":["猴","羊","虎","蛇","鸡","鼠","虎"]},{"period":205,"date":"2026-07-24","nums":[30,17,39,12,11,28,3],"zodiacs":["牛","虎","龙","羊","猴","兔","龙"]},{"period":206,"date":"2026-07-25","nums":[9,49,37,3,40,35,47],"zodiacs":["狗","马","马","龙","兔","猴","猴"]},{"period":207,"date":"2026-07-26","nums":[9,40,26,23,44,13,31],"zodiacs":["狗","兔","蛇","猴","猪","马","鼠"]},{"period":208,"date":"2026-07-27","nums":[7,48,40,35,23,28,19],"zodiacs":["鼠","羊","兔","猴","猴","兔","鼠"]},{"period":209,"date":"2026-07-28","nums":[44,5,39,14,21,22,8],"zodiacs":["猪","虎","龙","蛇","狗","鸡","猪"]},{"period":210,"date":"2026-07-29","nums":[40,37,15,17,42,48,49],"zodiacs":["兔","马","龙","虎","牛","羊","马"]},{"period":211,"date":"2026-07-30","nums":[13,12,39,37,38,8,1],"zodiacs":["马","羊","龙","马","蛇","猪","马"]},{"period":212,"date":"2026-07-31","nums":[43,32,16,39,19,27,6],"zodiacs":["鼠","猪","兔","龙","鼠","龙","牛"]},{"period":213,"date":"2026-08-01","nums":[9,5,12,22,1,15,35],"zodiacs":["狗","虎","羊","鸡","马","龙","猴"]},{"period":214,"date":"2026-08-02","nums":[29,30,27,38,43,31,4],"zodiacs":["虎","牛","龙","蛇","鼠","鼠","兔"]},{"period":215,"date":"2026-08-03","nums":[19,38,30,13,1,11,14],"zodiacs":["鼠","蛇","牛","马","马","猴","蛇"]},{"period":216,"date":"2026-08-04","nums":[18,41,32,44,36,45,37],"zodiacs":["牛","虎","猪","猪","羊","狗","马"]},{"period":217,"date":"2026-08-05","nums":[34,12,11,30,42,7,26],"zodiacs":["鸡","羊","猴","牛","牛","鼠","蛇"]},{"period":218,"date":"2026-08-06","nums":[2,13,47,38,46,23,17],"zodiacs":["蛇","马","猴","蛇","鸡","猴","虎"]},{"period":219,"date":"2026-08-07","nums":[31,41,7,8,29,22,43],"zodiacs":["鼠","虎","鼠","猪","虎","鸡","鼠"]},{"period":220,"date":"2026-08-08","nums":[27,39,4,12,38,25,48],"zodiacs":["龙","龙","兔","羊","蛇","马","羊"]},{"period":221,"date":"2026-08-09","nums":[24,14,18,48,46,28,1],"zodiacs":["羊","蛇","牛","羊","鸡","兔","马"]},{"period":222,"date":"2026-08-10","nums":[49,14,47,27,18,38,26],"zodiacs":["马","蛇","猴","龙","牛","蛇","蛇"]},{"period":223,"date":"2026-08-11","nums":[21,43,1,38,29,44,23],"zodiacs":["狗","鼠","马","蛇","虎","猪","猴"]},{"period":224,"date":"2026-08-12","nums":[25,19,8,49,18,36,9],"zodiacs":["马","鼠","猪","马","牛","羊","狗"]},{"period":225,"date":"2026-08-13","nums":[7,34,27,10,19,38,1],"zodiacs":["鼠","鸡","龙","鸡","鼠","蛇","马"]},{"period":226,"date":"2026-08-14","nums":[1,11,29,38,4,33,17],"zodiacs":["马","猴","虎","蛇","兔","狗","虎"]},{"period":227,"date":"2026-08-15","nums":[23,24,29,7,13,31,16],"zodiacs":["猴","羊","虎","鼠","马","鼠","兔"]},{"period":228,"date":"2026-08-16","nums":[38,26,8,6,29,18,23],"zodiacs":["蛇","蛇","猪","牛","虎","牛","猴"]},{"period":229,"date":"2026-08-17","nums":[11,7,15,13,33,16,38],"zodiacs":["猴","鼠","龙","马","狗","兔","蛇"]},{"period":230,"date":"2026-08-18","nums":[28,26,47,14,49,10,16],"zodiacs":["兔","蛇","猴","蛇","马","鸡","兔"]},{"period":231,"date":"2026-08-19","nums":[39,46,23,11,8,13,20],"zodiacs":["龙","鸡","猴","猴","猪","马","猪"]},{"period":232,"date":"2026-08-20","nums":[29,10,17,4,46,20,42],"zodiacs":["虎","鸡","虎","兔","鸡","猪","牛"]},{"period":233,"date":"2026-08-21","nums":[18,41,5,49,4,34,7],"zodiacs":["牛","虎","虎","马","兔","鸡","鼠"]},{"period":234,"date":"2026-08-22","nums":[25,30,37,19,7,17,39],"zodiacs":["马","牛","马","鼠","鼠","虎","龙"]},{"period":235,"date":"2026-08-23","nums":[27,26,35,17,44,21,32],"zodiacs":["龙","蛇","猴","虎","猪","狗","猪"]},{"period":236,"date":"2026-08-24","nums":[26,35,42,9,14,17,11],"zodiacs":["蛇","猴","牛","狗","蛇","虎","猴"]},{"period":237,"date":"2026-08-25","nums":[47,36,14,6,41,25,12],"zodiacs":["猴","羊","蛇","牛","虎","马","羊"]},{"period":238,"date":"2026-08-26","nums":[35,44,23,4,7,21,17],"zodiacs":["猴","猪","猴","兔","鼠","狗","虎"]},{"period":239,"date":"2026-08-27","nums":[47,43,34,17,22,7,5],"zodiacs":["猴","鼠","鸡","虎","鸡","鼠","虎"]},{"period":240,"date":"2026-08-28","nums":[2,34,22,26,28,37,27],"zodiacs":["蛇","鸡","鸡","蛇","兔","马","龙"]},{"period":241,"date":"2026-08-29","nums":[29,45,27,21,42,41,49],"zodiacs":["虎","狗","龙","狗","牛","虎","马"]},{"period":242,"date":"2026-08-30","nums":[29,35,46,32,13,31,9],"zodiacs":["虎","猴","鸡","猪","马","鼠","狗"]},{"period":243,"date":"2026-08-31","nums":[42,17,12,46,9,24,21],"zodiacs":["牛","虎","羊","鸡","狗","羊","狗"]},{"period":244,"date":"2026-09-01","nums":[9,14,3,17,33,40,46],"zodiacs":["狗","蛇","龙","虎","狗","兔","鸡"]},{"period":245,"date":"2026-09-02","nums":[22,23,14,2,13,38,18],"zodiacs":["鸡","猴","蛇","蛇","马","蛇","牛"]},{"period":246,"date":"2026-09-03","nums":[22,24,19,10,20,1,30],"zodiacs":["鸡","羊","鼠","鸡","猪","马","牛"]},{"period":247,"date":"2026-09-04","nums":[3,9,43,29,46,4,40],"zodiacs":["龙","狗","鼠","虎","鸡","兔","兔"]},{"period":248,"date":"2026-09-05","nums":[43,26,49,39,14,27,20],"zodiacs":["鼠","蛇","马","龙","蛇","龙","猪"]},{"period":249,"date":"2026-09-06","nums":[41,22,13,36,26,29,23],"zodiacs":["虎","鸡","马","羊","蛇","虎","猴"]},{"period":250,"date":"2026-09-07","nums":[10,6,39,47,37,17,14],"zodiacs":["鸡","牛","龙","猴","马","虎","蛇"]},{"period":251,"date":"2026-09-08","nums":[9,6,11,25,8,45,30],"zodiacs":["狗","牛","猴","马","猪","狗","牛"]},{"period":252,"date":"2026-09-09","nums":[33,41,43,13,6,48,22],"zodiacs":["狗","虎","鼠","马","牛","羊","鸡"]},{"period":253,"date":"2026-09-10","nums":[5,35,15,28,13,49,16],"zodiacs":["虎","猴","龙","兔","马","马","兔"]},{"period":254,"date":"2026-09-11","nums":[26,44,35,6,16,10,2],"zodiacs":["蛇","猪","猴","牛","兔","鸡","蛇"]},{"period":255,"date":"2026-09-12","nums":[36,22,6,47,39,11,44],"zodiacs":["羊","鸡","牛","猴","龙","猴","猪"]},{"period":256,"date":"2026-09-13","nums":[40,15,9,37,7,3,1],"zodiacs":["兔","龙","狗","马","鼠","龙","马"]},{"period":257,"date":"2026-09-14","nums":[8,46,47,39,27,45,7],"zodiacs":["猪","鸡","猴","龙","龙","狗","鼠"]},{"period":258,"date":"2026-09-15","nums":[3,23,21,35,5,19,46],"zodiacs":["龙","猴","狗","猴","虎","鼠","鸡"]},{"period":259,"date":"2026-09-16","nums":[43,33,49,36,19,30,22],"zodiacs":["鼠","狗","马","羊","鼠","牛","鸡"]},{"period":260,"date":"2026-09-17","nums":[25,26,44,32,6,48,20],"zodiacs":["马","蛇","猪","猪","牛","羊","猪"]},{"period":261,"date":"2026-09-18","nums":[6,25,43,46,29,47,24],"zodiacs":["牛","马","鼠","鸡","虎","猴","羊"]},{"period":262,"date":"2026-09-19","nums":[38,22,33,47,36,7,30],"zodiacs":["蛇","鸡","狗","猴","羊","鼠","牛"]},{"period":263,"date":"2026-09-20","nums":[44,28,3,2,24,13,9],"zodiacs":["猪","兔","龙","蛇","羊","马","狗"]},{"period":264,"date":"2026-09-21","nums":[10,6,8,31,22,24,21],"zodiacs":["鸡","牛","猪","鼠","鸡","羊","狗"]},{"period":265,"date":"2026-09-22","nums":[5,46,40,23,26,44,49],"zodiacs":["虎","鸡","兔","猴","蛇","猪","马"]},{"period":266,"date":"2026-09-23","nums":[38,42,37,29,45,18,8],"zodiacs":["蛇","牛","马","虎","狗","牛","猪"]},{"period":267,"date":"2026-09-24","nums":[16,20,25,22,9,41,40],"zodiacs":["兔","猪","马","鸡","狗","虎","兔"]},{"period":268,"date":"2026-09-25","nums":[48,34,11,21,19,36,40],"zodiacs":["羊","鸡","猴","狗","鼠","羊","兔"]},{"period":269,"date":"2026-09-26","nums":[19,40,36,5,38,16,22],"zodiacs":["鼠","兔","羊","虎","蛇","兔","鸡"]},{"period":270,"date":"2026-09-27","nums":[39,34,20,24,17,6,19],"zodiacs":["龙","鸡","猪","羊","虎","牛","鼠"]},{"period":271,"date":"2026-09-28","nums":[25,2,5,22,20,31,35],"zodiacs":["马","蛇","虎","鸡","猪","鼠","猴"]},{"period":272,"date":"2026-09-29","nums":[43,15,4,6,32,36,2],"zodiacs":["鼠","龙","兔","牛","猪","羊","蛇"]},{"period":273,"date":"2026-09-30","nums":[30,3,25,28,6,17,5],"zodiacs":["牛","龙","马","兔","牛","虎","虎"]},{"period":274,"date":"2026-10-01","nums":[12,16,32,5,39,36,33],"zodiacs":["羊","兔","猪","虎","龙","羊","狗"]},{"period":275,"date":"2026-10-02","nums":[42,49,4,47,14,43,17],"zodiacs":["牛","马","兔","猴","蛇","鼠","虎"]},{"period":276,"date":"2026-10-03","nums":[2,21,17,40,11,24,14],"zodiacs":["蛇","狗","虎","兔","猴","羊","蛇"]},{"period":277,"date":"2026-10-04","nums":[41,23,14,31,13,32,11],"zodiacs":["虎","猴","蛇","鼠","马","猪","猴"]},{"period":278,"date":"2026-10-05","nums":[6,40,24,29,44,1,2],"zodiacs":["牛","兔","羊","虎","猪","马","蛇"]},{"period":279,"date":"2026-10-06","nums":[29,32,47,38,6,26,10],"zodiacs":["虎","猪","猴","蛇","牛","蛇","鸡"]},{"period":280,"date":"2026-10-07","nums":[1,26,28,29,3,5,15],"zodiacs":["马","蛇","兔","虎","龙","虎","龙"]},{"period":281,"date":"2026-10-08","nums":[22,19,21,32,48,38,10],"zodiacs":["鸡","鼠","狗","猪","羊","蛇","鸡"]},{"period":282,"date":"2026-10-09","nums":[44,3,37,46,29,20,23],"zodiacs":["猪","龙","马","鸡","虎","猪","猴"]},{"period":283,"date":"2026-10-10","nums":[35,8,15,6,21,1,18],"zodiacs":["猴","猪","龙","牛","狗","马","牛"]},{"period":284,"date":"2026-10-11","nums":[4,35,22,48,3,18,32],"zodiacs":["兔","猴","鸡","羊","龙","牛","猪"]},{"period":285,"date":"2026-10-12","nums":[46,45,43,39,20,40,19],"zodiacs":["鸡","狗","鼠","龙","猪","兔","鼠"]},{"period":286,"date":"2026-10-13","nums":[37,49,28,8,29,1,24],"zodiacs":["马","马","兔","猪","虎","马","羊"]},{"period":287,"date":"2026-10-14","nums":[19,47,38,35,6,17,8],"zodiacs":["鼠","猴","蛇","猴","牛","虎","猪"]},{"period":288,"date":"2026-10-15","nums":[14,48,5,17,46,21,25],"zodiacs":["蛇","羊","虎","虎","鸡","狗","马"]},{"period":289,"date":"2026-10-16","nums":[12,29,19,28,47,34,38],"zodiacs":["羊","虎","鼠","兔","猴","鸡","蛇"]},{"period":290,"date":"2026-10-17","nums":[8,9,17,15,7,2,40],"zodiacs":["猪","狗","虎","龙","鼠","蛇","兔"]},{"period":291,"date":"2026-10-18","nums":[32,10,41,38,22,2,17],"zodiacs":["猪","鸡","虎","蛇","鸡","蛇","虎"]},{"period":292,"date":"2026-10-19","nums":[39,10,18,23,16,4,36],"zodiacs":["龙","鸡","牛","猴","兔","兔","羊"]},{"period":293,"date":"2026-10-20","nums":[38,10,48,49,13,9,5],"zodiacs":["蛇","鸡","羊","马","马","狗","虎"]},{"period":294,"date":"2026-10-21","nums":[29,43,10,2,34,27,28],"zodiacs":["虎","鼠","鸡","蛇","鸡","龙","兔"]},{"period":295,"date":"2026-10-22","nums":[22,28,33,17,13,47,25],"zodiacs":["鸡","兔","狗","虎","马","猴","马"]},{"period":296,"date":"2026-10-23","nums":[14,43,26,45,3,31,23],"zodiacs":["蛇","鼠","蛇","狗","龙","鼠","猴"]},{"period":297,"date":"2026-10-24","nums":[27,40,25,26,33,9,13],"zodiacs":["龙","兔","马","蛇","狗","狗","马"]},{"period":298,"date":"2026-10-25","nums":[31,36,40,34,37,43,8],"zodiacs":["鼠","羊","兔","鸡","马","鼠","猪"]},{"period":299,"date":"2026-10-26","nums":[12,19,28,32,5,42,23],"zodiacs":["羊","鼠","兔","猪","虎","牛","猴"]},{"period":300,"date":"2026-10-27","nums":[1,29,23,17,18,42,38],"zodiacs":["马","虎","猴","虎","牛","牛","蛇"]},{"period":301,"date":"2026-10-28","nums":[27,41,23,11,2,43,17],"zodiacs":["龙","虎","猴","猴","蛇","鼠","虎"]},{"period":302,"date":"2026-10-29","nums":[10,2,14,13,11,12,45],"zodiacs":["鸡","蛇","蛇","马","猴","羊","狗"]},{"period":303,"date":"2026-10-30","nums":[8,28,40,3,38,49,17],"zodiacs":["猪","兔","兔","龙","蛇","马","虎"]},{"period":304,"date":"2026-10-31","nums":[23,24,10,43,13,36,21],"zodiacs":["猴","羊","鸡","鼠","马","羊","狗"]},{"period":305,"date":"2026-11-01","nums":[31,49,29,44,18,40,26],"zodiacs":["鼠","马","虎","猪","牛","兔","蛇"]},{"period":306,"date":"2026-11-02","nums":[39,13,28,9,14,32,15],"zodiacs":["龙","马","兔","狗","蛇","猪","龙"]},{"period":307,"date":"2026-11-03","nums":[48,38,49,9,13,3,42],"zodiacs":["羊","蛇","马","狗","马","龙","牛"]},{"period":308,"date":"2026-11-04","nums":[25,16,28,8,6,40,46],"zodiacs":["马","兔","兔","猪","牛","兔","鸡"]},{"period":309,"date":"2026-11-05","nums":[34,39,18,46,4,38,13],"zodiacs":["鸡","龙","牛","鸡","兔","蛇","马"]},{"period":310,"date":"2026-11-06","nums":[37,11,34,2,40,44,46],"zodiacs":["马","猴","鸡","蛇","兔","猪","鸡"]},{"period":311,"date":"2026-11-07","nums":[32,40,49,14,19,16,34],"zodiacs":["猪","兔","马","蛇","鼠","兔","鸡"]},{"period":312,"date":"2026-11-08","nums":[31,46,4,43,32,15,38],"zodiacs":["鼠","鸡","兔","鼠","猪","龙","蛇"]},{"period":313,"date":"2026-11-09","nums":[33,39,45,15,7,20,43],"zodiacs":["狗","龙","狗","龙","鼠","猪","鼠"]},{"period":314,"date":"2026-11-10","nums":[13,26,9,37,34,44,31],"zodiacs":["马","蛇","狗","马","鸡","猪","鼠"]},{"period":315,"date":"2026-11-11","nums":[6,9,25,27,33,22,48],"zodiacs":["牛","狗","马","龙","狗","鸡","羊"]},{"period":316,"date":"2026-11-12","nums":[14,4,10,46,45,49,3],"zodiacs":["蛇","兔","鸡","鸡","狗","马","龙"]},{"period":317,"date":"2026-11-13","nums":[31,49,30,22,43,24,26],"zodiacs":["鼠","马","牛","鸡","鼠","羊","蛇"]},{"period":318,"date":"2026-11-14","nums":[10,36,2,9,26,37,38],"zodiacs":["鸡","羊","蛇","狗","蛇","马","蛇"]},{"period":319,"date":"2026-11-15","nums":[6,3,15,13,25,45,5],"zodiacs":["牛","龙","龙","马","马","狗","虎"]},{"period":320,"date":"2026-11-16","nums":[14,17,32,34,24,46,20],"zodiacs":["蛇","虎","猪","鸡","羊","鸡","猪"]},{"period":321,"date":"2026-11-17","nums":[15,45,23,8,47,49,41],"zodiacs":["龙","狗","猴","猪","猴","马","虎"]},{"period":322,"date":"2026-11-18","nums":[47,31,43,17,8,30,7],"zodiacs":["猴","鼠","鼠","虎","猪","牛","鼠"]},{"period":323,"date":"2026-11-19","nums":[33,8,2,9,15,41,47],"zodiacs":["狗","猪","蛇","狗","龙","虎","猴"]},{"period":324,"date":"2026-11-20","nums":[19,4,14,12,21,34,43],"zodiacs":["鼠","兔","蛇","羊","狗","鸡","鼠"]},{"period":325,"date":"2026-11-21","nums":[41,37,10,1,27,17,3],"zodiacs":["虎","马","鸡","马","龙","虎","龙"]},{"period":326,"date":"2026-11-22","nums":[9,16,22,36,5,47,23],"zodiacs":["狗","兔","鸡","羊","虎","猴","猴"]},{"period":327,"date":"2026-11-23","nums":[21,49,7,41,46,36,45],"zodiacs":["狗","马","鼠","虎","鸡","羊","狗"]},{"period":328,"date":"2026-11-24","nums":[15,21,31,5,12,47,6],"zodiacs":["龙","狗","鼠","虎","羊","猴","牛"]},{"period":329,"date":"2026-11-25","nums":[45,6,46,33,31,40,44],"zodiacs":["狗","牛","鸡","狗","鼠","兔","猪"]},{"period":330,"date":"2026-11-26","nums":[25,35,20,8,30,22,26],"zodiacs":["马","猴","猪","猪","牛","鸡","蛇"]},{"period":331,"date":"2026-11-27","nums":[27,18,3,47,16,14,13],"zodiacs":["龙","牛","龙","猴","兔","蛇","马"]},{"period":332,"date":"2026-11-28","nums":[22,7,16,9,35,42,13],"zodiacs":["鸡","鼠","兔","狗","猴","牛","马"]},{"period":333,"date":"2026-11-29","nums":[8,15,19,33,37,6,43],"zodiacs":["猪","龙","鼠","狗","马","牛","鼠"]},{"period":334,"date":"2026-11-30","nums":[14,28,41,20,45,29,24],"zodiacs":["蛇","兔","虎","猪","狗","虎","羊"]},{"period":335,"date":"2026-12-01","nums":[12,9,5,10,7,46,22],"zodiacs":["羊","狗","虎","鸡","鼠","鸡","鸡"]},{"period":336,"date":"2026-12-02","nums":[33,25,17,42,7,46,2],"zodiacs":["狗","马","虎","牛","鼠","鸡","蛇"]},{"period":337,"date":"2026-12-03","nums":[48,3,26,33,25,11,2],"zodiacs":["羊","龙","蛇","狗","马","猴","蛇"]},{"period":338,"date":"2026-12-04","nums":[2,22,19,9,46,40,42],"zodiacs":["蛇","鸡","鼠","狗","鸡","兔","牛"]},{"period":339,"date":"2026-12-05","nums":[16,3,30,38,24,25,14],"zodiacs":["兔","龙","牛","蛇","羊","马","蛇"]},{"period":340,"date":"2026-12-06","nums":[24,45,1,26,3,30,27],"zodiacs":["羊","狗","马","蛇","龙","牛","龙"]}];
+const ZC = {
+  '鼠':'#607d8b','牛':'#795548','虎':'#f4511e','兔':'#ec407a','龙':'#42a5f5','蛇':'#00897b',
+  '马':'#ef6c00','羊':'#7cb342','猴':'#8e24aa','鸡':'#fb8c00','狗':'#6d4c41','猪':'#e53935'
+};
+const ZODIACS = ['鼠','牛','虎','兔','龙','蛇','马','羊','猴','鸡','狗','猪'];
+const BASE_M = ['马','蛇','龙','兔','虎','牛','鼠','猪','狗','鸡','猴','羊'];
+const SPRINGS = [['2027-02-06','羊'],['2026-02-17','马'],['2025-01-29','蛇'],['2024-02-10','龙'],['2023-01-22','兔'],['2022-02-01','虎'],['2021-02-12','牛']];
+const DEFAULT_URL='https://cauo-11t.kjjlz78a.dev/kj/xam.html';
+let data=[], backtest=[], page=1, pageSize=50, refWin=50, mode='te';
+
+function mapForDate(date){ for(const [d,n] of SPRINGS){ if(date>=d) return n; } return '鼠'; }
+function zodiacOf(num,date){
+  const name=mapForDate(date);
+  const back=(ZODIACS.indexOf('马')-ZODIACS.indexOf(name)+12)%12;
+  const map=BASE_M.map((_,i)=>BASE_M[(i+back)%12]);
+  return map[(num-1)%12];
+}
+function normalize(list){
+  return list.filter(r=>r&&Array.isArray(r.nums)&&r.nums.length===7&&r.period)
+    .map(r=>{
+      const nums=r.nums.map(n=>parseInt(n,10));
+      return {period:parseInt(r.period,10),date:r.date||'',nums,
+        zodiacs:(r.zodiacs&&r.zodiacs.length===7)?r.zodiacs:nums.map(n=>zodiacOf(n,r.date||''))};
+    }).sort((a,b)=>a.period-b.period);
+}
+function subset(){
+  return refWin>0?data.slice(-refWin):data;
+}
+// te: 特码(第7个)，推荐6生肖+20号码；ping: 平码(第1-6个)，推荐6生肖+6号码
+function analyzeWindow(hist){
+  const ping = mode==='ping';
+  const zc={}; ZODIACS.forEach(z=>zc[z]=0);
+  const nc={}; for(let n=1;n<=49;n++)nc[n]=0;
+  hist.forEach(r=>{
+    const js = ping ? [0,1,2,3,4,5] : [6];
+    js.forEach(j=>{
+      const z=r.zodiacs[j], num=r.nums[j];
+      if(z in zc) zc[z]++;
+      if(num>=1&&num<=49) nc[num]++;
+    });
+  });
+  const top6=ZODIACS.slice().sort((a,b)=>zc[b]-zc[a]||ZODIACS.indexOf(a)-ZODIACS.indexOf(b)).slice(0,6);
+  const recCount = ping?6:20;
+  const recNums=Array.from({length:49},(_,i)=>i+1).sort((a,b)=>nc[b]-nc[a]||a-b).slice(0,recCount);
+  return {top6,recNums,recCount,zc,nc};
+}
+function computeBacktest(list,win){
+  const out=[];
+  if(list.length<2) return out;
+  win=Math.max(1,Math.min(win,list.length));
+  let zStreak=0,nStreak=0,zMiss=0,nMiss=0;
+  const ping = mode==='ping';
+  for(let i=win-1;i<list.length-1;i++){
+    const hist=list.slice(i-win+1,i+1);
+    const a=analyzeWindow(hist);
+    const cur=list[i],nxt=list[i+1];
+    let zMatch,nMatch,hitZs,hitNs;
+    if(ping){
+      // 统一口径：按"推荐中命中几个"计数（去重）——生肖重复开出只算一次，与号码口径一致
+      hitZs=a.top6.filter(z=>nxt.zodiacs.slice(0,6).indexOf(z)>=0);
+      hitNs=a.recNums.filter(n=>nxt.nums.slice(0,6).indexOf(n)>=0);
+    }else{
+      const z=nxt.zodiacs[6],num=nxt.nums[6];
+      hitZs=a.top6.indexOf(z)>=0?[z]:[];
+      hitNs=a.recNums.indexOf(num)>=0?[num]:[];
+    }
+    zMatch=hitZs.length; nMatch=hitNs.length;
+    const zHit=zMatch>0, nHit=nMatch>0;
+    zStreak=zHit?zStreak+1:0; nStreak=nHit?nStreak+1:0;
+    zMiss=zHit?0:zMiss+1; nMiss=nHit?0:nMiss+1;
+    out.push({period:cur.period,date:cur.date,win,histStart:hist[0].period,histEnd:cur.period,
+      top6:a.top6,recNums:a.recNums,recCount:a.recCount,cur,nxt,hitZs,hitNs,zMatch,nMatch,
+      zHit,nHit,zStreak,nStreak,zMiss,nMiss,pending:false});
+  }
+  const last=list[list.length-1];
+  const hist=list.slice(Math.max(0,list.length-win));
+  const a=analyzeWindow(hist);
+  out.push({period:last.period,date:last.date,win,histStart:hist[0].period,histEnd:last.period,
+    top6:a.top6,recNums:a.recNums,recCount:a.recCount,cur:last,nxt:null,awaiting:true,pending:true,
+    zStreak,nStreak,zMiss,nMiss});
+  out.push({period:last.period+1,date:'待开奖',top6:a.top6,recNums:a.recNums,recCount:a.recCount,
+    waiting:true,pending:true,sourcePeriod:last.period,zStreak,nStreak,zMiss,nMiss});
+  return out;
+}
+function syncText(){
+  const ping = mode==='ping';
+  const unit = ping?'平码':'特码';
+  document.getElementById('headDesc').textContent = ping
+    ? '以每期第 1–6 个开奖号码（平码）为基准，给出下期高概率号码并逐期回测验证'
+    : '以每期第 7 个开奖号码（特码）为基准，给出下期高概率生肖/号码并逐期回测验证';
+  document.getElementById('modeTip').textContent = ping
+    ? '统计每期 6 个平码，推荐出现最高的 6 个号码'
+    : '统计每期第 7 个号码，推荐高概率生肖/号码';
+  document.getElementById('rule').innerHTML = ping
+    ? '<b>计算规则</b>：每期 N 取其<b>第 1–6 个开奖号码（平码）</b>，用截止到 N 的历史数据（统计区间）统计平码号码/生肖频率，'
+      +'取出现最多的 <b>6 个号码</b>和 <b>6 个生肖</b>，预测第 N+1 期的平码——下期 6 个平码中若含推荐号码或推荐生肖中的任一个，即标注<b>命中</b>并统计命中个数与连续次数。'
+    : '<b>计算规则</b>：每期 N 只取<b>第 7 个开奖号码（特码）</b>，用截止到 N 的历史数据（统计区间）统计特码生肖/号码频率，'
+      +'取出现最多的 <b>6 个生肖</b>和 <b>20 个号码</b>，预测第 N+1 期的特码——若下期特码生肖在推荐 6 生肖中、或号码在推荐 20 号码中，即标注<b>命中</b>并累计连续次数。';
+  document.getElementById('ziTitle').textContent='下期'+unit+'高概率生肖 · 推荐 6 个';
+  document.getElementById('ziDesc').innerHTML='按统计区间内每期<b>'+(ping?'6 个平码':'第 7 个号码（特码）')+'</b>的生肖出现频率排序，红框为推荐生肖';
+  document.getElementById('numTitle').textContent='下期'+unit+'高概率号码 · 推荐 '+(ping?6:20)+' 个';
+  document.getElementById('numDesc').innerHTML='按统计区间内每期<b>'+(ping?'6 个平码':'第 7 个号码（特码）')+'</b>的出现次数排序，红框为推荐号码';
+  document.getElementById('oddsTitle').textContent=unit+'单双数据分析';
+  document.getElementById('oddsDesc').innerHTML='统计区间内每期<b>'+(ping?'6 个平码':'第 7 个号码（特码）')+'</b>的单双比例与逐期走势';
+  document.getElementById('chartTitle').textContent=ping?'每期 6 个平码中单数个数走势（蓝＝单多，紫＝双多；柱底标注期号）':'每期特码单双走势（蓝＝单，紫＝双；柱底标注期号）';
+  document.getElementById('btDesc').innerHTML=ping
+    ? '每期用历史平码数据给出推荐，与下一期实际开出的<b>6 个平码</b>对照；命中生肖绿框、号码命中红圈，命中数＝<b>推荐里命中了几个</b>（生肖重复只算一次，最高 6 个）'
+    : '每期用历史特码数据给出推荐，与下一期实际开出的<b>第 7 个号码</b>对照；开奖号码横排展示，第 7 个加下划线，命中项高亮';
+  document.getElementById('thRecNum').textContent='推荐 '+(ping?6:20)+' 号码';
+  document.getElementById('thNext').textContent=ping?'下期 6 个平码':'下期第7个（特码）';
+  document.getElementById('thZHit').textContent=ping?'生肖命中数':'生肖命中';
+  document.getElementById('thNHit').textContent=ping?'号码命中数':'号码命中';
+}
+function render(){
+  if(!data.length) return;
+  const ping = mode==='ping', unit = ping?'平码':'特码';
+  const sub=subset();
+  const {top6,recNums,recCount,zc,nc}=analyzeWindow(sub);
+  const zs=ZODIACS.slice().sort((a,b)=>zc[b]-zc[a]||ZODIACS.indexOf(a)-ZODIACS.indexOf(b));
+  document.getElementById('zodiacs').innerHTML=zs.map((z,i)=>
+    '<div class="zi'+(top6.indexOf(z)>=0?' top':'')+'" style="background:'+ZC[z]+'">'+
+    (top6.indexOf(z)>=0?'<span class="rank">'+(top6.indexOf(z)+1)+'</span>':'')+
+    '<span class="n">'+z+'</span><span class="p">'+zc[z]+'次</span></div>').join('');
+  document.getElementById('zLegend').innerHTML='共统计 <b>'+sub.length+'</b> 期'+unit+'；红框为出现频率最高的 <b>6 个生肖</b>：'+
+    top6.map(z=>'<b>'+z+'('+zc[z]+')</b>').join('、');
+  const ns=Array.from({length:49},(_,i)=>i+1).sort((a,b)=>nc[b]-nc[a]||a-b);
+  document.getElementById('numbers').innerHTML=ns.map(n=>{
+    const z=zodiacOf(n,data[data.length-1].date);
+    return '<div class="num'+(recNums.indexOf(n)>=0?' top':'')+'" style="background:'+ZC[z]+'">'+
+      '<span class="v">'+String(n).padStart(2,'0')+'</span><span class="z">'+z+'</span></div>';
+  }).join('');
+  document.getElementById('nLegend').innerHTML='红框为出现次数最多的 <b>'+recCount+' 个号码</b>：'+
+    recNums.slice().sort((a,b)=>a-b).map(n=>'<b>'+String(n).padStart(2,'0')+'('+nc[n]+')</b>').join('、');
+  // 单双
+  let odd,even,total;
+  if(ping){ odd=0; total=0; sub.forEach(r=>r.nums.slice(0,6).forEach(n=>{total++;if(n%2===1)odd++;})); even=total-odd; }
+  else { odd=0; total=sub.length; sub.forEach(r=>{if(r.nums[6]%2===1)odd++;}); even=total-odd; }
+  document.getElementById('odds').innerHTML=
+    '<div class="ocard odd"><div class="t">'+unit+'单数</div><div class="v">'+odd+'</div><div class="sub">占比 '+(odd/total*100).toFixed(1)+'%</div></div>'+
+    '<div class="ocard even"><div class="t">'+unit+'双数</div><div class="v">'+even+'</div><div class="sub">占比 '+(even/total*100).toFixed(1)+'%</div></div>'+
+    '<div class="ocard"><div class="t">统计期数</div><div class="v">'+sub.length+'</div><div class="sub">'+sub[0].period+'–'+sub[sub.length-1].period+' 期</div></div>';
+  const show=sub.slice(-60);
+  document.getElementById('chart').innerHTML=show.map(r=>{
+    let oddCnt, isOdd;
+    if(ping){ oddCnt=r.nums.slice(0,6).filter(n=>n%2===1).length; isOdd=oddCnt>=3; }
+    else { oddCnt=r.nums[6]%2===1?1:0; isOdd=oddCnt===1; }
+    const h = ping ? (30+oddCnt/6*70) : (isOdd?100:62);
+    return '<div class="col '+(isOdd?'o':'e')+'" style="height:'+h+'%" title="'+r.period+'期 '+(ping?'平码单数'+oddCnt+'/6':'特码'+String(r.nums[6]).padStart(2,'0')+(isOdd?'单':'双'))+'"><span>'+r.period+'</span></div>';
+  }).join('');
+  document.getElementById('chartStart').textContent=show[0].period+'期';
+  document.getElementById('chartEnd').textContent=show[show.length-1].period+'期';
+  document.getElementById('latest').textContent=data[data.length-1].period+' 期';
+}
+function renderDash(){
+  const done=backtest.filter(r=>!r.pending);
+  const n=done.length;
+  const zHits=done.filter(r=>r.zHit).length, nHits=done.filter(r=>r.nHit).length;
+  const both=done.filter(r=>r.zHit&&r.nHit).length;
+  const zRate=n?(zHits/n*100).toFixed(1):'0.0', nRate=n?(nHits/n*100).toFixed(1):'0.0';
+  const zAvg=n?(done.reduce((s,r)=>s+r.zMatch,0)/n).toFixed(2):'0.00';
+  const nAvg=n?(done.reduce((s,r)=>s+r.nMatch,0)/n).toFixed(2):'0.00';
+  const last=done.length?done[done.length-1]:null;
+  const maxZ=done.reduce((m,r)=>Math.max(m,r.zStreak),0);
+  const maxN=done.reduce((m,r)=>Math.max(m,r.nStreak),0);
+  const maxZm=done.reduce((m,r)=>Math.max(m,r.zMiss),0);
+  const maxNm=done.reduce((m,r)=>Math.max(m,r.nMiss),0);
+  const ping=mode==='ping', unit=ping?'平码':'特码';
+  const cards=[
+    ['回测期数',n,'依据近 '+refWin+' 期'+unit+'历史',''],
+    ['生肖命中率',zRate+'%',zHits+' / '+n+' 期（'+unit+'含推荐生肖，平均 '+zAvg+' 个）','red'],
+    ['号码命中率',nRate+'%',nHits+' / '+n+' 期（'+unit+'含推荐号码，平均 '+nAvg+' 个）','red'],
+    ['生肖＋号码双中率',n?(both/n*100).toFixed(1)+'%':'0.0%',both+' / '+n+' 期两项同时命中','red'],
+    ['生肖当前/最长连续',(last?last.zStreak:0)+' / '+maxZ,'连续命中 / 历史最高',''],
+    ['号码当前/最长连续',(last?last.nStreak:0)+' / '+maxN,'连续命中 / 历史最高',''],
+    ['生肖最长未中',maxZm,'连续未命中推荐生肖的最长期数',''],
+    ['号码最长未中',maxNm,'连续未命中推荐号码的最长期数','']
+  ];
+  document.getElementById('dash').innerHTML=cards.map(c=>
+    '<div class="dcard"><div class="t">'+c[0]+'</div><div class="v '+c[3]+'">'+c[1]+'</div><div class="s">'+c[2]+'</div></div>').join('');
+}
+function filtered(){
+  const st=document.getElementById('fStatus').value;
+  const kw=document.getElementById('fSearch').value.trim();
+  const sort=document.getElementById('fSort').value;
+  let rows=backtest.filter(r=>{
+    if(r.pending){
+      if(st!=='all'||kw) return false;
+      return true;
+    }
+    if(st==='zboth'&&!r.zHit) return false;
+    if(st==='zmiss'&&r.zHit) return false;
+    if(st==='nboth'&&!r.nHit) return false;
+    if(st==='nmiss'&&r.nHit) return false;
+    if(st==='both'&&!(r.zHit&&r.nHit)) return false;
+    if(kw&&String(r.period).indexOf(kw)<0) return false;
+    return true;
+  });
+  if(sort==='desc') rows.sort((a,b)=>b.period-a.period);
+  else rows.sort((a,b)=>a.period-b.period);
+  return rows;
+}
+function numLineHTML(r){
+  return r.nums.map((n,j)=>'<span class="nl'+(j===6?' sp':'')+'" style="color:'+ZC[r.zodiacs[j]]+'">'+
+    String(n).padStart(2,'0')+r.zodiacs[j]+'</span>').join(' ');
+}
+function recNumsHTML(recNums,hitNs){
+  return '<span class="rec-nums">'+recNums.slice().sort((a,b)=>a-b).map(n=>
+    (hitNs&&hitNs.indexOf(n)>=0?'<span class="on">'+String(n).padStart(2,'0')+'</span>':String(n).padStart(2,'0'))
+  ).join(' ')+'</span>';
+}
+function nextBallsHTML(r){
+  const ping=mode==='ping';
+  if(!ping){
+    return '<span class="teball'+(r.zHit?' z-on':'')+(r.nHit?' n-on':'')+'" style="background:'+ZC[r.tz||r.nxt.zodiacs[6]]+'">'+
+      String(r.tn||r.nxt.nums[6]).padStart(2,'0')+'<b>'+(r.tz||r.nxt.zodiacs[6])+'</b></span>';
+  }
+  const pn=r.nxt.nums.slice(0,6), pz=r.nxt.zodiacs.slice(0,6);
+  const hitZs=r.hitZs||[], hitNs=r.hitNs||[];
+  return pn.map((n,j)=>{
+    const zo=pz[j];
+    const zCls=hitZs.indexOf(zo)>=0?' z-on':'';
+    const nCls=hitNs.indexOf(n)>=0?' n-on':'';
+    return '<span class="teball sm'+zCls+nCls+'" style="background:'+ZC[zo]+'">'+String(n).padStart(2,'0')+'<b>'+zo+'</b></span>';
+  }).join('');
+}
+function renderTable(){
+  const tb=document.getElementById('btBody');
+  let rows=filtered();
+  const total=rows.length;
+  const pages=Math.max(1,Math.ceil(total/pageSize));
+  if(page>pages) page=pages;
+  const slice=rows.slice((page-1)*pageSize,page*pageSize);
+  const ping=mode==='ping';
+  if(!slice.length){
+    tb.innerHTML='<tr><td colspan="11" style="text-align:center;padding:24px;color:#9ca3af">没有符合条件的数据</td></tr>';
+  }else{
+    tb.innerHTML=slice.map(r=>{
+      const zs=r.top6.map(z=>'<span class="mini-zi" style="background:'+ZC[z]+'">'+z+'</span>').join('');
+      if(r.awaiting){
+        return '<tr class="awaiting">'
+          +'<td class="period">'+r.period+'期</td><td class="date">'+r.date+'</td>'
+          +'<td>'+numLineHTML(r.cur)+'</td>'
+          +'<td class="date">'+r.histStart+'–'+r.histEnd+'（'+r.win+'期）</td>'
+          +'<td>'+zs+'</td><td>'+recNumsHTML(r.recNums,null)+'</td>'
+          +'<td><span class="await-tag">待 '+(r.period+1)+' 期开奖</span></td>'
+          +'<td class="no">—</td><td class="no">—</td>'
+          +'<td><span class="streak">'+r.zStreak+'</span><span class="mstreak">'+r.zMiss+'</span></td>'
+          +'<td><span class="streak">'+r.nStreak+'</span><span class="mstreak">'+r.nMiss+'</span></td></tr>';
+      }
+      if(r.waiting){
+        return '<tr class="waiting">'
+          +'<td class="period">'+r.period+'期</td><td class="date">待开奖</td>'
+          +'<td class="date">—</td><td class="date">—</td>'
+          +'<td>'+zs+'</td><td>'+recNumsHTML(r.recNums,null)+'</td>'
+          +'<td><span class="wait-tag">等待开奖</span><div class="from-tip">推荐来自 '+r.sourcePeriod+' 期</div></td>'
+          +'<td class="no">—</td><td class="no">—</td>'
+          +'<td><span class="streak">'+r.zStreak+'</span><span class="mstreak">'+r.zMiss+'</span></td>'
+          +'<td><span class="streak">'+r.nStreak+'</span><span class="mstreak">'+r.nMiss+'</span></td></tr>';
+      }
+      const zsmap = ping ? r.top6.map(z=>'<span class="mini-zi'+(r.hitZs.indexOf(z)>=0?' hl':'')+'" style="background:'+ZC[z]+'">'+z+'</span>').join('')
+        : r.top6.map(z=>'<span class="mini-zi'+(z===r.nxt.zodiacs[6]?' hl':'')+'" style="background:'+ZC[z]+'">'+z+'</span>').join('');
+      const zsCls=r.zStreak>=5?'s5':r.zStreak>=3?'s3':r.zStreak>=2?'s2':'';
+      const nsCls=r.nStreak>=5?'s5':r.nStreak>=3?'s3':r.nStreak>=2?'s2':'';
+      const zmCls=r.zMiss>=5?'m5':r.zMiss>=3?'m3':r.zMiss>=2?'m2':'';
+      const nmCls=r.nMiss>=5?'m5':r.nMiss>=3?'m3':r.nMiss>=2?'m2':'';
+      const hitCell = ping ? (r.zMatch+' / 6') : (r.zHit?'命中':'未中');
+      const hitNCell = ping ? (r.nMatch+' / 6') : (r.nHit?'命中':'未中');
+      return '<tr class="'+(r.zHit&&r.nHit?'hit':'')+'">'
+        +'<td class="period">'+r.period+'期</td><td class="date">'+r.date+'</td>'
+        +'<td>'+numLineHTML(r.cur)+'</td>'
+        +'<td class="date">'+r.histStart+'–'+r.histEnd+'（'+r.win+'期）</td>'
+        +'<td>'+zsmap+'</td><td>'+recNumsHTML(r.recNums,r.hitNs)+'</td>'
+        +'<td>'+nextBallsHTML(r)+'</td>'
+        +'<td class="'+(r.zHit?'yes':'no')+'">'+hitCell+'</td>'
+        +'<td class="'+(r.nHit?'yes':'no')+'">'+hitNCell+'</td>'
+        +'<td><span class="streak '+zsCls+'">'+r.zStreak+'</span><span class="mstreak '+zmCls+'">'+r.zMiss+'</span></td>'
+        +'<td><span class="streak '+nsCls+'">'+r.nStreak+'</span><span class="mstreak '+nmCls+'">'+r.nMiss+'</span></td></tr>';
+    }).join('');
+  }
+  document.getElementById('pInfo').textContent='第 '+page+' / '+pages+' 页 · 共 '+total+' 条';
+  document.getElementById('pPrev').disabled=(page<=1);
+  document.getElementById('pNext').disabled=(page>=pages);
+  document.getElementById('pLast').disabled=(page>=pages);
+}
+function refresh(){
+  syncText();
+  render();
+  backtest=computeBacktest(data,refWin);
+  renderDash();
+  page=1;
+  renderTable();
+}
+function load(list){
+  data=normalize(list);
+  refresh();
+}
+
+function parseImport(text){
+  text=text.trim(); if(!text) throw new Error('内容为空');
+  if(text[0]==='['){
+    const arr=JSON.parse(text);
+    const out=arr.map(x=>Array.isArray(x)?{period:x[0],date:x[1],nums:x.slice(2)}:x);
+    if(!out.length) throw new Error('JSON 数组为空');
+    return out;
+  }
+  if(text.indexOf('<li')>=0&&text.indexOf('<dt')>=0){
+    const out=[];
+    const itemRe=/<li><dt><b>(\d+)<\/b>期\(开奖时间:([\d-]+)\)<\/dt><dl>([\s\S]*?)<\/dl><\/li>/g;
+    const ballRe=/<div class="ball" data-name="([^"]+)" data-index="(\d+)"><p><span class="\w+">(\d+)<\/span><b>([^<]+)<\/b><\/p><\/div>/g;
+    let m;
+    while((m=itemRe.exec(text))!==null){
+      const balls=[]; let b; ballRe.lastIndex=0;
+      while((b=ballRe.exec(m[3]))!==null) balls[b[2]]={num:+b[3],zi:b[1]};
+      if(balls.length===7&&balls.every(x=>x)) out.push({period:+m[1],date:m[2],nums:balls.map(x=>x.num),zodiacs:balls.map(x=>x.zi)});
+    }
+    if(out.length) return out;
+  }
+  const blocks=text.split(/(?=第?\s*\d+\s*期[\(（]?开奖时间)/g).filter(s=>/\d+\s*期/.test(s));
+  if(blocks.length){
+    const out=[];
+    for(const blk of blocks){
+      const pm=blk.match(/(\d+)\s*期/); if(!pm) continue;
+      const dm=blk.match(/(20\d{2}-\d{1,2}-\d{1,2})/);
+      const pairs=[...blk.matchAll(/(\d{1,2})\s*([\u4e00-\u9fa5])/g)].map(m=>({num:+m[1],zi:m[2]}));
+      if(pairs.length>=7) out.push({period:+pm[1],date:dm?dm[1]:'',nums:pairs.slice(0,7).map(p=>p.num),zodiacs:pairs.slice(0,7).map(p=>p.zi)});
+    }
+    if(out.length) return out;
+  }
+  const out=[];
+  for(const line of text.split(/\r?\n/).map(l=>l.trim()).filter(Boolean)){
+    const m=line.match(/^(\d{1,4})[\s,，]+(20\d{2}-\d{1,2}-\d{1,2})[\s,，]+((?:\d{1,2}[\s,，]+){6}\d{1,2})$/);
+    if(m){ const nums=m[3].split(/[\s,，]+/).map(Number); if(nums.length===7) out.push({period:+m[1],date:m[2],nums}); }
+  }
+  if(out.length) return out;
+  throw new Error('未能识别数据格式');
+}
+
+async function fetchData(){
+  const msg=document.getElementById('msg');
+  const url=document.getElementById('dataUrl').value.trim()||DEFAULT_URL;
+  msg.className='msg'; msg.textContent='正在拉取最新开奖数据…';
+  try{
+    const resp=await fetch('./data.json?t='+Date.now(),{cache:'no-store'});
+    if(!resp.ok) throw new Error('数据文件读取失败');
+    const list=await resp.json();
+    if(!Array.isArray(list)||!list.length) throw new Error('数据格式不正确');
+    load(list);
+    document.getElementById('lastUpdate').textContent=new Date().toLocaleString('zh-CN',{hour12:false});
+    msg.className='msg ok'; msg.textContent='更新成功：'+data.length+' 期开奖数据。';
+  }catch(e){
+    msg.className='msg err'; msg.textContent='在线刷新失败：'+e.message+'（当前显示已载入数据）';
+  }
+}
+
+function exportCSV(){
+  const rows=filtered();
+  const ping=mode==='ping', unit=ping?'平码':'特码';
+  const head=['期号','开奖日期','本期7个号码','依据期数','推荐6生肖','推荐'+(ping?6:20)+'号码',
+    ping?'下期6个平码':'下期特码','生肖命中数','号码命中数','生肖连续','生肖未中连续','号码连续','号码未中连续'];
+  const body=rows.map(r=>{
+    if(r.pending){ return [r.period,r.date,'','','','','待开奖','—','—',r.zStreak,r.zMiss,r.nStreak,r.nMiss]; }
+    return [r.period,r.date,
+      r.nxt.nums.map((n,j)=>String(n).padStart(2,'0')+r.nxt.zodiacs[j]).join(' '),
+      r.histStart+'-'+r.histEnd+'('+r.win+')',
+      r.top6.join(' '),r.recNums.slice().sort((a,b)=>a-b).join(' '),
+      ping?r.nxt.nums.slice(0,6).map((n,j)=>String(n).padStart(2,'0')+r.nxt.zodiacs[j]).join(' ')
+          :String(r.nxt.nums[6]).padStart(2,'0')+r.nxt.zodiacs[6],
+      ping?r.zMatch:(r.zHit?'命中':'未中'), ping?r.nMatch:(r.nHit?'命中':'未中'),
+      r.zStreak,r.zMiss,r.nStreak,r.nMiss];
+  });
+  const csv='\ufeff'+[head].concat(body).map(row=>row.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\r\n');
+  const blob=new Blob([csv],{type:'text/csv;charset=utf-8'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob);
+  a.download=unit+'推荐回测_'+new Date().toISOString().slice(0,10)+'.csv'; a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+// 初始化
+load(RAW_DATA);
+['fStatus','fSort'].forEach(id=>document.getElementById(id).addEventListener('change',()=>{page=1;renderTable();}));
+document.getElementById('fPageSize').addEventListener('change',e=>{pageSize=parseInt(e.target.value,10)||50;page=1;renderTable();});
+document.querySelectorAll('.range-btn').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    const w=parseInt(btn.getAttribute('data-range'),10);
+    if(w===refWin) return;
+    refWin=w;
+    document.querySelectorAll('.range-btn').forEach(b=>b.classList.toggle('active',b===btn));
+    refresh();
+  });
+});
+document.getElementById('fSearch').addEventListener('input',()=>{page=1;renderTable();});
+document.getElementById('pPrev').onclick=()=>{if(page>1){page--;renderTable();}};
+document.getElementById('pNext').onclick=()=>{page++;renderTable();};
+document.getElementById('pLast').onclick=()=>{page=999999;renderTable();};
+document.getElementById('btnFetch').onclick=fetchData;
+document.getElementById('btnRestore').onclick=()=>{load(RAW_DATA);msgOk('已恢复内置数据');};
+document.getElementById('btnReset').onclick=()=>{
+  document.getElementById('fStatus').value='all';
+  document.getElementById('fSearch').value='';
+  document.getElementById('fSort').value='asc';
+  document.getElementById('fPageSize').value='50';
+  pageSize=50;page=1;renderTable();
+};
+document.getElementById('btnExport').onclick=exportCSV;
+document.querySelectorAll('.mode-btn').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    const m=btn.getAttribute('data-mode');
+    if(m===mode) return;
+    mode=m;
+    document.querySelectorAll('.mode-btn').forEach(b=>b.classList.toggle('active',b===btn));
+    refresh();
+  });
+});
+function msgOk(t){const m=document.getElementById('msg');m.className='msg ok';m.textContent=t;}
+fetchData();
+</script>
+</body>
+</html>
